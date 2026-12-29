@@ -388,16 +388,14 @@ def interpolate_invalid_points_image(array, zeros_are_invalid=False):
 
     x = np.arange(0, array.shape[1])
     y = np.arange(0, array.shape[0])
-    # mask invalid values
-    array = np.ma.masked_invalid(array)
     xx, yy = np.meshgrid(x, y)
-    # get only the valid values
-    x1 = xx[~array.mask]
-    y1 = yy[~array.mask]
-    newarr = array[~array.mask]
+    # Use only the valid values. A plain boolean array is used instead of a masked
+    # array, because SciPy >= 2.1 does not accept masked arrays.
+    valid = np.isfinite(array)
 
-    GD1 = interpolate.griddata((x1, y1), newarr.ravel(), (xx, yy), method="cubic", fill_value=0)
-    return GD1
+    return interpolate.griddata(
+        (xx[valid], yy[valid]), array[valid], (xx, yy), method="cubic", fill_value=0
+    )
 
 
 def ds9_like_log_scale(im_to_analyze, a=1000):

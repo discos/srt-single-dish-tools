@@ -1,0 +1,1 @@
+Interpolating over the invalid pixels of an image, as done when calculating Zernike moments and the beam figure of merit, now also works with the development version of SciPy (2.1), which does not accept masked arrays.
